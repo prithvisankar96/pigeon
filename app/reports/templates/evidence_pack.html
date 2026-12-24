@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_participants.html" import participants %}
+{% block title %}Evidence pack: {{ sku.name }}{% endblock %}
+{% block footer %}Price war {{ episode.id }}, {{ sku.sku_code }}. Generated {{ generated|ist }}{% endblock %}
+{% block body %}
+{% set leader = names[episode.leader_platform] %}
+<h1>{{ sku.name }}: {% if episode.confidence == "clear" %}{{ leader }} dropped its price first{% elif episode.confidence == "likely" %}{{ leader }} likely dropped its price first{% else %}first mover not proven{% endif %}</h1>
+<p class="muted">SKU {{ sku.sku_code }}. Price war {{ episode.id }}, {{ episode.status }}. Started {{ episode.started_at|ist }}{% if episode.closed_at %}, closed {{ episode.closed_at|ist }}{% endif %}. All times are IST.</p>
+
+<p class="sequence">{{ sequence }}</p>
+<p>The price went from {{ episode.price_before|inr }} to a low of {{ episode.lowest_price|inr }}, {{ "%.0f"|format(depth) }}% down.</p>
+{{ participants(episode, names) }}
+
+<h2>First seen dropping: {{ leader }}. Confidence: {{ episode.confidence }}</h2>
+<p>{{ episode.confidence_reason }}</p>
+{% if seller_driven %}
+<p>Seller-driven: the seller changed along with the price, so the platform may not have funded the drop.
+{% for e in seller_driven %} {{ names[e.listing.platform_code] }}, {{ e.first_seen_new_at|ist }}: {{ e.old_seller }} to {{ e.new_seller }}.{% endfor %}</p>
+{% endif %}
+
+<h2>Screenshots</h2>
+{% for p in proofs %}
+<h3>{{ names[p.event.listing.platform_code] }}{% if p.event.listing.platform.kind == "quick_commerce" %}, {{ p.event.location.city }} {{ p.event.location.pincode }}{% endif %}: {{ p.event.old_price|inr }} to {{ p.event.new_price|inr }}</h3>
+<p class="muted">Last seen at the old price {{ p.event.last_seen_old_at|ist }}. First seen at the new price {{ p.event.first_seen_new_at|ist }}. Confirmed {{ p.event.confirmed_at|ist }}.</p>
+<div class="shots">
+  <figure>{% if p.before %}<img src="{{ p.before }}" alt="Page at the old price"><figcaption>Before. Check at {{ p.before_at|ist }}</figcaption>{% else %}<figcaption>No screenshot exists at the old price. The observation log below records it.</figcaption>{% endif %}</figure>
+  <figure>{% if p.after %}<img src="{{ p.after }}" alt="Page at the new price"><figcaption>After. Check at {{ p.event.first_seen_new_at|ist }}</figcaption>{% else %}<figcaption>No screenshot could be taken at the new price. The observation log below records it.</figcaption>{% endif %}</figure>
+</div>
+{% endfor %}
+
+{% if others %}
+<h2>Other changes in the same period</h2>
+<table><thead><tr><th>Time (IST)</th><th>Platform</th><th>City</th><th>Change</th><th>Detail</th></tr></thead><tbody>
+{% for e in others %}
+<tr><td>{{ e.first_seen_new_at|ist(suffix=False) }}</td><td>{{ names[e.listing.platform_code] }}</td><td>{{ e.location.city }}</td><td>{{ e.kind|replace("_", " ") }}</td>
+<td>{% if e.kind == "seller_change" %}{{ e.old_seller }} to {{ e.new_seller }}{% elif e.old_price and e.new_price %}{{ e.old_price|inr }} to {{ e.new_price|inr }}{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+
+<h2>How this was measured</h2>
+<p>Each listing is checked on a fixed schedule:
+{% for p in platforms.values() %}{{ p.name }} every {{ p.interval_minutes }} minutes{% if p.kind == "quick_commerce" %} per pincode{% endif %}{{ ", " if not loop.last else ". " }}{% endfor %}
+Every check is logged, failures included. The price is the one shown on the product page, before bank or card offers and coupons.</p>
+<p>A drop counts when the price falls by at least {{ settings.detection.drop_min_pct }}% and ₹{{ settings.detection.drop_min_rupees }}, and a second check minutes later shows the same price. The drop window runs from the last check at the old price to the first check at the new one, so the real change happened inside it. The platform first seen at its new price is the first mover. Confidence is clear when its window ends before any other platform's begins.</p>
+
+<h2>Observation log</h2>
+<p class="muted">{{ log|length }} checks from {{ start|ist }} to {{ end|ist }}.</p>
+<table class="log"><thead><tr><th>Time (IST)</th><th>Platform</th><th>City, pincode</th><th>Status</th><th class="num">Price</th><th class="num">MRP</th><th>Seller</th><th>Offer</th><th class="num">Check</th></tr></thead><tbody>
+{% for o in log %}
+<tr><td>{{ o.time }}</td><td>{{ o.platform }}</td><td>{{ o.city }} {{ o.pincode }}</td><td>{{ o.status|replace("_", " ") }}{% if o.is_recheck %}, recheck{% endif %}</td>
+<td class="num">{{ o.selling_price|inr if o.selling_price == o.selling_price else "–" }}</td><td class="num">{{ o.mrp|inr if o.mrp == o.mrp else "–" }}</td><td>{{ o.seller or "" }}</td><td>{{ o.offer_text or "" }}</td><td class="num">{{ o.id }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_participants.html" import participants %}
+{% block title %}Pigeon price wars, {{ period }}{% endblock %}
+{% block footer %}Pigeon Price Watch, {{ period }}. Generated {{ generated|ist }}{% endblock %}
+{% block body %}
+<h1>Pigeon price wars, {{ period }}</h1>
+{% if episodes %}
+<p>{{ episodes|length }} price war{{ "" if episodes|length == 1 else "s" }} started this week.
+{{ leaders|join(" and ") }} moved first most often, in {{ top_led }}{{ " each" if leaders|length > 1 else "" }}.
+{{ "Followers took a median of %s to match."|format(median_lag|duration) if median_lag is not none else "No platform followed." }}
+{% if hits[0][1] > 1 %}Hit most: {% for name, n in hits if n > 1 %}{{ name }} ({{ n }}){{ ", " if not loop.last else "" }}{% endfor %}.{% else %}No SKU was hit more than once.{% endif %}</p>
+{% else %}
+<p>No price wars started this week.</p>
+{% endif %}
+
+<h2>By platform</h2>
+<table><thead><tr><th>Platform</th><th class="num">Led</th><th class="num">Led, confidence clear</th><th class="num">Followed</th><th class="num">Median lag when following</th></tr></thead><tbody>
+{% for p in platforms %}
+<tr><td>{{ p.name }}</td><td class="num">{{ p.led }}</td><td class="num">{{ p.led_clear }}</td><td class="num">{{ p.followed }}</td><td class="num">{{ p.median_lag|duration }}</td></tr>
+{% endfor %}
+</tbody></table>
+
+{% if episodes %}<h2>Price wars</h2>{% endif %}
+{% for x in episodes %}
+<div class="war">
+<h3>{% if x.link %}<a href="{{ x.link }}" style="color:inherit">{{ x.e.sku.name }}</a>{% else %}{{ x.e.sku.name }}{% endif %}, {{ x.e.started_at|ist }}</h3>
+<p class="sequence">{{ x.sequence }}</p>
+<p>{{ x.e.price_before|inr }} to a low of {{ x.e.lowest_price|inr }}, {{ "%.0f"|format(x.depth) }}% down. Leader confidence: {{ x.e.confidence }}. {{ x.e.confidence_reason }}</p>
+{{ participants(x.e, names) }}
+</div>
+{% endfor %}
+
+<h2>Data quality</h2>
+<table><thead><tr><th>Platform</th><th class="num">Checks</th><th class="num">Successful</th><th class="num">Drops with a widened window</th></tr></thead><tbody>
+{% for p in platforms %}
+<tr><td>{{ p.name }}</td><td class="num">{{ p.checks }}</td><td class="num">{{ "%.1f%%"|format(p.success) if p.success is not none else "no checks" }}</td><td class="num">{{ p.gaps }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% if lowered %}<p>{{ lowered|length }} of {{ episodes|length }} leader calls {{ "is" if lowered|length == 1 else "are" }} less than clear, because checks were missed or the platforms moved too close together to separate.</p>{% endif %}
+{% endblock %}

@@ -25,6 +25,12 @@ def fmt_ist(dt: datetime | None, with_date: bool = True, suffix: bool = True) ->
     return f"{text} IST" if suffix else text
 
 
+def fmt_window(start: datetime, end: datetime) -> str:
+    """'23 Dec 2026 10:00 to 10:10', with the second date only when it differs."""
+    same_day = to_ist(start).date() == to_ist(end).date()
+    return f"{fmt_ist(start, suffix=False)} to {fmt_ist(end, with_date=not same_day, suffix=False)}"
+
+
 def fmt_duration(minutes: float | None) -> str:
     """90 -> '1 h 30 min'."""
     if minutes is None:

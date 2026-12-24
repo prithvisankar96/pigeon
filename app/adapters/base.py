@@ -62,7 +62,8 @@ def squash(text: str | None, limit: int = 500) -> str | None:
 class WebAdapter:
     """Shared flow for real platforms: fetch the page through the provider, then parse it."""
     platform: str = ""
-    raw_ext = "html"
+    # False when the page is read without choosing a delivery pincode. Screenshots then say so.
+    sets_location = True
 
     def __init__(self, provider: Provider):
         self.provider = provider
@@ -94,6 +95,7 @@ class WebAdapter:
         return result
 
     async def screenshot(self, listing: Listing, location: Location) -> bytes:
+        place = f"{location.city} {location.pincode}" if self.sets_location else "no delivery pincode set"
         return await self.provider.screenshot(
-            listing.url, platform=self.platform, location=location, set_location=self.set_location,
+            listing.url, platform=self.platform, location=location, set_location=self.set_location, place=place,
         )

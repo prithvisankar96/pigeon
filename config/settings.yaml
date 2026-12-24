@@ -12,7 +12,9 @@ fetch:
   max_retries: 3
   backoff_seconds: 2
   jitter_pct: 20
-  headless: true
+  # Zepto answers HTTP 429 to headless Chromium, so the browser runs headed. Servers without a screen
+  # use a virtual one: `make worker` and the Docker image start it through xvfb-run.
+  headless: false
 apify:
   actors: {}            # platform: actor id
 detection:

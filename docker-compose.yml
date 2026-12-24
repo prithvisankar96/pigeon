@@ -1,0 +1,43 @@
+# Local: `docker compose up --build`. In production set COMPOSE_DATABASE_URL to the Supabase URL and
+# start only the app: `docker compose up -d --no-deps setup worker dashboard`.
+x-app: &app
+  build: .
+  image: price-watch
+  env_file: .env
+  environment: &env
+    DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+psycopg://pigeon:pigeon@db:5432/pigeon}
+  volumes:
+    - evidence:/app/evidence_store
+    - ./out:/app/out
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: pigeon, POSTGRES_PASSWORD: pigeon, POSTGRES_DB: pigeon }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U pigeon"], interval: 3s, retries: 20 }
+
+  setup:
+    <<: *app
+    command: sh -c "alembic upgrade head && python -m app.cli seed"
+    depends_on: { db: { condition: service_healthy } }
+
+  worker:
+    <<: *app
+    command: xvfb-run -a python -m app.cli worker
+    shm_size: 1gb          # Chromium crashes on Docker's default 64 MB
+    init: true
+    restart: unless-stopped
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+  dashboard:
+    <<: *app
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports: ["8501:8501"]
+    restart: unless-stopped
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+volumes:
+  pgdata:
+  evidence:

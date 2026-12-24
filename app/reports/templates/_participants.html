@@ -1,0 +1,15 @@
+{% macro participants(episode, names) %}
+<table>
+  <thead><tr><th>Platform</th><th>Role</th><th class="num">Old price</th><th class="num">New price</th><th>Drop window (IST)</th><th class="num">Lag</th><th>Cities</th></tr></thead>
+  <tbody>
+  {% for p in episode.participants %}
+  <tr><td>{{ names[p.platform_code] }}</td>
+    <td>{{ p.role }}{% if p.first_event.seller_driven %}, seller-driven{% endif %}</td>
+    <td class="num">{{ p.old_price|inr }}</td><td class="num">{{ p.new_price|inr }}</td>
+    <td>{{ window(p.window_start, p.window_end) }}{% if p.first_event.gap_flag %} <span class="muted">(widened by missed checks or a stock-out)</span>{% endif %}</td>
+    <td class="num" style="white-space:nowrap">{{ "–" if p.role == "leader" else p.lag_minutes|duration }}</td>
+    <td>{{ p.cities|join(", ") if p.first_event.listing.platform.kind == "quick_commerce" else "Marketplace" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
