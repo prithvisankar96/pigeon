@@ -1,0 +1,12 @@
+# The PRD's worked example.
+name: flipkart_leads
+sku: { name: "Pigeon Favourite Pressure Cooker 3 L", category: Pressure cooker, mrp: 2495 }
+platforms:
+  amazon:   { price: 1499, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 1499, seller: "OmniTechRetail", offer: "10% off with SBI cards" }
+  blinkit:  { price: 1499 }
+  zepto:    { price: 1499 }
+changes:
+  - { at: "D1 10:05", platform: flipkart, price: 1299 }
+  - { at: "D1 11:35", platform: amazon, price: 1299 }
+  - { at: "D1 12:15", platform: blinkit, price: 1279, cities: [Bengaluru] }

@@ -1,0 +1,12 @@
+# Blinkit drops city by city, Zepto follows. Each app should make one alert that lists its cities.
+name: qc_multi_city
+sku: { name: "Pigeon Mini Mixer Grinder 400 W", category: Mixer grinder, mrp: 3395 }
+platforms:
+  amazon:   { price: 1899, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 1899, seller: "OmniTechRetail" }
+  blinkit:  { price: 1899 }
+  zepto:    { price: 1899 }
+changes:
+  - { at: "D1 10:15", platform: blinkit, price: 1699, cities: [Bengaluru, Mumbai] }
+  - { at: "D1 10:20", platform: blinkit, price: 1679, cities: [Hyderabad] }
+  - { at: "D1 12:15", platform: zepto, price: 1699, cities: [Bengaluru, Chennai] }

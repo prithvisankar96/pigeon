@@ -1,0 +1,13 @@
+# Dev defaults until the client confirms its pincodes. A missing lat/lng is geocoded by `make seed`.
+marketplace_default: "560034"
+locations:
+  - { city: Bengaluru, pincode: "560034", lat: 12.925433, lng: 77.631379 }
+  - { city: Bengaluru, pincode: "560102", lat: 12.915145, lng: 77.650513 }
+  - { city: Mumbai,    pincode: "400050", lat: 19.057519, lng: 72.829825 }
+  - { city: Mumbai,    pincode: "400076", lat: 19.122995, lng: 72.912298 }
+  - { city: Delhi NCR, pincode: "110017", lat: 28.538970, lng: 77.213511 }
+  - { city: Delhi NCR, pincode: "122002", lat: 28.467828, lng: 77.087885 }
+  - { city: Hyderabad, pincode: "500081", lat: 17.447874, lng: 78.383219 }
+  - { city: Hyderabad, pincode: "500032", lat: 17.440114, lng: 78.353398 }
+  - { city: Chennai,   pincode: "600040", lat: 13.085383, lng: 80.205993 }
+  - { city: Chennai,   pincode: "600020", lat: 13.002665, lng: 80.255021 }

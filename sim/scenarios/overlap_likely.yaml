@@ -1,0 +1,14 @@
+# Blinkit is checked every 30 minutes, so its window (10:00 to 10:30) opens before Flipkart was seen
+# at the new price (10:10). Flipkart was seen first by 20 minutes, but it's only "likely".
+name: overlap_likely
+sku: { name: "Pigeon Amaze Plus Electric Kettle 1.5 L", category: Electric kettle, mrp: 1245 }
+cities: [Mumbai]
+platforms:
+  amazon:   { price: 699, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 699, seller: "OmniTechRetail" }
+  blinkit:  { price: 699 }
+  zepto:    { price: 699 }
+changes:
+  - { at: "D1 10:05", platform: flipkart, price: 599 }
+  - { at: "D1 10:25", platform: blinkit, price: 599 }
+  - { at: "D1 12:20", platform: zepto, price: 649 }     # dropped, but not to the leader's level

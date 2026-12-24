@@ -1,0 +1,11 @@
+# A new Flipkart seller wins the buy box at a lower price: a "seller-driven" drop.
+name: seller_change
+sku: { name: "Pigeon Acer Plus Induction Cooktop 1800 W", category: Induction cooktop, mrp: 3595 }
+cities: [Bengaluru]
+platforms:
+  amazon:   { price: 2099, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 2099, seller: "OmniTechRetail" }
+  blinkit:  { price: 2149 }
+  zepto:    { price: 2149 }
+changes:
+  - { at: "D1 13:05", platform: flipkart, price: 1849, seller: "KitchenKart Deals" }

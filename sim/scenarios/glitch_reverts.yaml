@@ -1,0 +1,11 @@
+# One wrong reading at 11:00. The 11:04 recheck shows the old price: no event, no alert.
+name: glitch_reverts
+sku: { name: "Pigeon Handy Mini Chopper 400 ml", category: Chopper, mrp: 545 }
+cities: [Chennai]
+platforms:
+  amazon:   { price: 249, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 253, seller: "OmniTechRetail" }
+  blinkit:  { price: 259 }
+  zepto:    { price: 259 }
+changes:
+  - { at: "D1 10:58", until: "D1 11:02", platform: amazon, price: 149 }

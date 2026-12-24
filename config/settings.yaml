@@ -1,0 +1,39 @@
+timezone: Asia/Kolkata
+platforms:
+  # provider: playwright | scraper_api | apify | mock
+  # The PRD's default for amazon and flipkart is scraper_api. They run on playwright until a
+  # scraping vendor is chosen, because no paid service is signed up yet.
+  amazon:   { name: Amazon,   kind: marketplace,    interval_minutes: 10, provider: playwright, concurrency: 3 }
+  flipkart: { name: Flipkart, kind: marketplace,    interval_minutes: 10, provider: playwright, concurrency: 3 }
+  blinkit:  { name: Blinkit,  kind: quick_commerce, interval_minutes: 30, provider: playwright, concurrency: 3 }
+  zepto:    { name: Zepto,    kind: quick_commerce, interval_minutes: 30, provider: playwright, concurrency: 3 }
+fetch:
+  timeout_seconds: 30
+  max_retries: 3
+  backoff_seconds: 2
+  jitter_pct: 20
+  headless: true
+apify:
+  actors: {}            # platform: actor id
+detection:
+  drop_min_pct: 3
+  drop_min_rupees: 10
+  recheck_after_minutes: [3, 5]
+  recheck_max_attempts: 3
+  recheck_tolerance_pct: 1
+  suspect_change_pct: 60
+  max_price_vs_mrp: 1.1
+  gap_multiplier: 2
+episodes:
+  window_hours: 72
+  follower_tolerance_pct: 2
+  clear_min_lead_minutes: 15
+alerts:
+  qc_collapse_minutes: 30
+  health_min_success_pct: 70
+  health_no_ok_minutes: 60
+reports:
+  weekly_cron: "0 9 * * MON"
+  evidence_hours_around: 6
+evidence:
+  raw_retention_days: 90

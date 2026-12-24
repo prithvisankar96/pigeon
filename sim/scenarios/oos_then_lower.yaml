@@ -1,0 +1,12 @@
+# Amazon sells out, then returns cheaper. Compared with the last in-stock price, with gap_flag set.
+name: oos_then_lower
+sku: { name: "Pigeon Joy Rice Cooker 1.8 L", category: Rice cooker, mrp: 3395 }
+cities: [Hyderabad]
+platforms:
+  amazon:   { price: 1999, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 2079, seller: "OmniTechRetail" }
+  blinkit:  { price: 2099 }
+  zepto:    { price: 2099 }
+changes:
+  - { at: "D1 11:05", until: "D1 15:05", platform: amazon, in_stock: false }
+  - { at: "D1 15:05", platform: amazon, price: 1799 }

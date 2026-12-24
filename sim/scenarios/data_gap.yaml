@@ -1,0 +1,13 @@
+# Flipkart is blocked for two hours and comes back cheaper. Amazon moved meanwhile, so no one can say who led.
+name: data_gap
+sku: { name: "Pigeon Inox Pressure Cooker 5 L", category: Pressure cooker, mrp: 3245 }
+cities: [Mumbai]
+platforms:
+  amazon:   { price: 1657, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 1657, seller: "OmniTechRetail" }
+  blinkit:  { price: 1699 }
+  zepto:    { price: 1699 }
+changes:
+  - { at: "D1 10:05", until: "D1 12:05", platform: flipkart, status: blocked }
+  - { at: "D1 11:15", platform: amazon, price: 1499 }
+  - { at: "D1 11:30", platform: flipkart, price: 1499 }

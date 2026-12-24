@@ -1,0 +1,12 @@
+# Two marketplaces move inside the same check cycle.
+name: near_simultaneous
+sku: { name: "Pigeon Healthifry Digital Air Fryer 4.2 L", category: Air fryer, mrp: 5995 }
+cities: [Delhi NCR]
+platforms:
+  amazon:   { price: 3299, seller: "RetailEZ Pvt Ltd" }
+  flipkart: { price: 3299, seller: "OmniTechRetail" }
+  blinkit:  { price: 3299 }
+  zepto:    { price: 3299 }
+changes:
+  - { at: "D1 14:05", platform: amazon, price: 2999 }
+  - { at: "D1 14:12", platform: flipkart, price: 2999 }
