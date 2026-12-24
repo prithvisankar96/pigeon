@@ -12,8 +12,8 @@ confidence level. Alerts go to Slack, and each price war has an evidence pack PD
 | --- | --- |
 | Detection, episodes, alerts, dashboard, reports, simulator | Working and tested |
 | Flipkart, Zepto | Reading live prices |
-| Amazon | Parser tested on a real page. Scheduled checks need a scraping API or a residential proxy |
-| Blinkit | Not verified. Needs a residential proxy to finish; see `docs/platform-notes.md` |
+| Amazon | Parser tested on a real page. Scheduled checks need a scraping API; the Scrape.do trial is ready in `docs/trials.md` |
+| Blinkit | Not verified: the adapter has never seen a real page. Trial steps in `docs/trials.md` |
 | `config/skus.csv` | **Placeholder products**, not the client's list. No Blinkit links yet |
 
 ## Set up
@@ -50,6 +50,7 @@ Or with Docker, which starts Postgres, the worker and the dashboard: `docker com
 | `make report` | Last week's report. `WEEK_OF=2026-12-14` for another week, `SIM=1` for simulated data |
 | `make evidence EPISODE=3` | Evidence pack PDF for one price war |
 | `make accept OBS=123` | Confirm that a price marked `suspect` is real |
+| `make trial PLATFORM=amazon` | Measure a vendor before paying for it. Needs no database. See `docs/trials.md` |
 | `make suggest NAME="pigeon mini chopper"` | Search for candidate listings to map by hand |
 | `make test` | Run the tests. Needs a Postgres database named `pigeon_test` |
 
@@ -75,6 +76,7 @@ checks and keeps the history.
 
 **Change how pages are fetched.** Set `provider` per platform to `playwright`, `scraper_api` or `apify`. `scraper_api` works with
 any vendor that takes a URL and returns HTML: set `SCRAPER_API_URL_TEMPLATE` and `SCRAPER_API_KEY`. It can't take screenshots.
+`proxy: true` sends a platform's browser traffic through `PROXY_URL`. Only Blinkit has it, because proxies bill by the gigabyte.
 
 ## How the rules were read
 

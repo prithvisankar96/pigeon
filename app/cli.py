@@ -28,9 +28,19 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("episode", type=int)
     p = sub.add_parser("accept", help="mark a suspect observation as a real price")
     p.add_argument("observation", type=int)
+    p = sub.add_parser("trial", help="measure a vendor on one platform; needs no database")
+    p.add_argument("platform", choices=["amazon", "flipkart", "blinkit", "zepto"])
+    p.add_argument("--url", action="append", help="product link to use instead of config/skus.csv; repeatable")
+    p.add_argument("--rounds", type=int, default=2)
+    p.add_argument("--pincodes", type=int, help="how many pincodes; default 1 for marketplaces, 5 for quick commerce")
+    p.add_argument("--direct", action="store_true", help="ignore the vendor and use this machine's own connection")
     p = sub.add_parser("suggest", help="find candidate listings for a product name")
     p.add_argument("name")
     args = parser.parse_args(argv)
+
+    if args.command == "trial":
+        from app.trial import run_trial
+        sys.exit(0 if asyncio.run(run_trial(args.platform, args.url, args.rounds, args.pincodes, args.direct)) else 1)
 
     from app.db.session import session_scope
     if args.command == "seed":

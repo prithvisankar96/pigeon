@@ -52,7 +52,10 @@ def proxy_settings(url: str, session: str) -> dict | None:
 class PlaywrightProvider:
     name = "playwright"
 
-    def __init__(self, timeout_seconds: float = 30, headless: bool = True):
+    def __init__(self, timeout_seconds: float = 30, headless: bool = True, proxied: set[str] | None = None):
+        self.proxied = proxied or set()
+        self.bytes_used = 0          # what a proxy would bill for, near enough
+        self.record = None           # trial runs only: called with (name, bytes) for anything worth keeping
         self.timeout = timeout_seconds * 1000
         self.headless = headless
         self._pw = self._browser = None
@@ -75,23 +78,46 @@ class PlaywrightProvider:
             if key in self._contexts:
                 return self._contexts[key]
             browser = await self._ensure_browser()
+            proxy = None
+            if platform in self.proxied:
+                proxy = proxy_settings(env("PROXY_URL"), secrets.token_hex(4))
+                if proxy is None:
+                    log.warning("%s is set to use a proxy, but PROXY_URL is empty: connecting directly", platform)
             context = await browser.new_context(
                 viewport={"width": 1366, "height": 900}, locale="en-IN", timezone_id="Asia/Kolkata",
-                proxy=proxy_settings(env("PROXY_URL"), secrets.token_hex(4)),
+                proxy=proxy,
                 geolocation={"latitude": float(location.lat), "longitude": float(location.lng)}
                 if location.lat is not None else None,
             )
             context.set_default_timeout(self.timeout)
+            context.on("requestfinished", self._count)
             if set_location:
                 page = await context.new_page()
                 try:
                     await set_location(page, location)
                 except BaseException:
+                    await self._record_page(page, f"location_failed_{location.pincode}")
                     await context.close()
                     raise
                 await page.close()
             self._contexts[key] = context
             return context
+
+    async def _count(self, request) -> None:
+        try:
+            size = await request.sizes()
+        except Exception:  # the page closed first
+            return
+        self.bytes_used += sum(size.values())
+
+    async def _record_page(self, page, name: str) -> None:
+        if not self.record:
+            return
+        try:
+            self.record(f"{name}.html", (await page.content()).encode())
+            self.record(f"{name}.png", await page.screenshot())
+        except Exception:
+            log.debug("could not record %s", name)
 
     async def get(self, url, *, platform, location, set_location=None, ready=None, capture=None,
                   **_) -> FetchResult:
@@ -106,6 +132,12 @@ class PlaywrightProvider:
             captured: asyncio.Future = asyncio.get_running_loop().create_future()
 
             async def on_response(response):
+                if self.record and "json" in (response.headers.get("content-type") or ""):
+                    try:
+                        body = await response.body()
+                        self.record("response.json", f"{response.url}\n".encode() + body)
+                    except PlaywrightError:
+                        pass
                 if capture and capture(response.url) and response.status == 200 and not captured.done():
                     try:
                         body = await response.text()
@@ -126,6 +158,7 @@ class PlaywrightProvider:
                     json_text = await asyncio.wait_for(captured, 10)
                 except asyncio.TimeoutError:
                     pass
+            await self._record_page(page, f"product_{location.pincode}")
             return FetchResult(html=html, json_text=json_text, http_status=status, final_url=page.url)
         except LocationNotServiceable as exc:
             return FetchResult(error="not_serviceable", note=str(exc))

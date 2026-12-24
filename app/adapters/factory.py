@@ -20,10 +20,12 @@ def build_adapters(settings: Settings, platforms=None) -> tuple[dict[str, WebAda
             fetch = settings.fetch
             if name == "playwright":
                 from app.providers.playwright_provider import PlaywrightProvider
-                providers[name] = PlaywrightProvider(fetch["timeout_seconds"], fetch.get("headless", True))
+                providers[name] = PlaywrightProvider(
+                    fetch["timeout_seconds"], fetch.get("headless", True),
+                    proxied={c for c, cfg in settings.platforms.items() if cfg.proxy})
             elif name == "scraper_api":
                 from app.providers.scraper_api import ScraperApiProvider
-                providers[name] = ScraperApiProvider(fetch["timeout_seconds"])
+                providers[name] = ScraperApiProvider(fetch.get("scraper_api_timeout_seconds", 70))
             elif name == "apify":
                 from app.providers.apify import ApifyProvider
                 providers[name] = ApifyProvider(settings.apify.get("actors") or {})

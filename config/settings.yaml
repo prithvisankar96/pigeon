@@ -1,14 +1,17 @@
 timezone: Asia/Kolkata
 platforms:
   # provider: playwright | scraper_api | apify | mock
+  # proxy: true sends that platform's browser traffic through PROXY_URL. Proxies bill by the gigabyte, and
+  # Flipkart and Zepto work without one, so only Blinkit uses it.
   # The PRD's default for amazon and flipkart is scraper_api. They run on playwright until a
   # scraping vendor is chosen, because no paid service is signed up yet.
   amazon:   { name: Amazon,   kind: marketplace,    interval_minutes: 10, provider: playwright, concurrency: 3 }
   flipkart: { name: Flipkart, kind: marketplace,    interval_minutes: 10, provider: playwright, concurrency: 3 }
-  blinkit:  { name: Blinkit,  kind: quick_commerce, interval_minutes: 30, provider: playwright, concurrency: 3 }
+  blinkit:  { name: Blinkit,  kind: quick_commerce, interval_minutes: 30, provider: playwright, concurrency: 3, proxy: true }
   zepto:    { name: Zepto,    kind: quick_commerce, interval_minutes: 30, provider: playwright, concurrency: 3 }
 fetch:
   timeout_seconds: 30
+  scraper_api_timeout_seconds: 70   # these APIs retry on their side, so give them longer
   max_retries: 3
   backoff_seconds: 2
   jitter_pct: 20

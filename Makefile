@@ -1,11 +1,11 @@
 PY ?= .venv/bin/python
-# The browser runs headed. Without a screen, give it a virtual one.
-XVFB := $(if $(DISPLAY),,xvfb-run -a)
+# The browser runs headed. A Linux server without a screen needs a virtual one; Mac and desktop Linux do not.
+XVFB := $(if $(filter Linux,$(shell uname -s)),$(if $(DISPLAY),,xvfb-run -a))
 SCENARIO ?= flipkart_leads
 DAYS ?= 3
 FAST ?= 1
 
-.PHONY: install migrate seed worker dashboard simulate clear-sim check suggest report evidence accept test
+.PHONY: install migrate seed worker dashboard simulate clear-sim check trial suggest report evidence accept test
 
 install:            ## create .venv and install everything
 	python3 -m venv .venv
@@ -32,6 +32,9 @@ clear-sim:          ## delete all simulated data
 
 check:              ## one live check per platform [PLATFORMS=...] [SKU=...]
 	$(XVFB) $(PY) -m app.cli check $(if $(PLATFORMS),--platforms $(PLATFORMS)) $(if $(SKU),--sku $(SKU)) --screenshots
+
+trial:              ## make trial PLATFORM=amazon, or PLATFORM=blinkit URL=https://blinkit.com/prn/.../prid/123
+	$(XVFB) $(PY) -m app.cli trial $(PLATFORM) $(if $(URL),--url "$(URL)") $(if $(ROUNDS),--rounds $(ROUNDS)) $(if $(PINCODES),--pincodes $(PINCODES)) $(if $(DIRECT),--direct)
 
 suggest:            ## make suggest NAME="pigeon mini chopper"
 	$(XVFB) $(PY) -m app.cli suggest "$(NAME)"

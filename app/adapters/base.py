@@ -74,6 +74,10 @@ class WebAdapter:
     async def set_location(self, page, location: Location) -> None:
         """Runs once per browser context. Playwright only."""
 
+    def wrong_place(self, page: FetchResult, location: Location) -> str | None:
+        """A note when the page is visibly for another pincode. Its price must not be logged as ours."""
+        return None
+
     def request_options(self, listing: Listing) -> dict:
         return {}
 
@@ -87,6 +91,8 @@ class WebAdapter:
         else:
             try:
                 result = self.parse(page, listing)
+                if result.status in ("ok", "out_of_stock") and (note := self.wrong_place(page, location)):
+                    result = CheckResult(status="parse_error", title=result.title, note=note)
             except Exception as exc:  # a layout change must still log a row
                 result = CheckResult(status="parse_error", note=f"{type(exc).__name__}: {exc}")
         result.raw = page.json_text or page.html

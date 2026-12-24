@@ -1,8 +1,8 @@
 """Any scraping API that takes a URL and returns rendered HTML.
 
-No vendor is chosen yet. Set SCRAPER_API_URL_TEMPLATE to the vendor's URL format and
-SCRAPER_API_KEY to the key; nothing else changes. Location comes from the vendor's own options
-(most take a country or pincode parameter), so check the pincode on the page before trusting it.
+Set SCRAPER_API_URL_TEMPLATE to the vendor's URL format and SCRAPER_API_KEY to the key; nothing else
+changes. .env.example has the format for Scrape.do, the vendor on trial for Amazon. The pincode goes
+in the URL, and the Amazon adapter rejects a page that shows another one.
 """
 from __future__ import annotations
 
@@ -33,7 +33,9 @@ class ScraperApiProvider:
             return FetchResult(error="timeout", note="scraping API timed out")
         except httpx.HTTPError as exc:
             return FetchResult(error="blocked", note=type(exc).__name__)  # the URL carries the key
-        if response.status_code in (401, 403, 429) or response.status_code >= 500:
+        if response.status_code in (401, 402):  # ours to fix, not the platform blocking us
+            return FetchResult(error="blocked", note="the scraping API refused the key or is out of credits")
+        if response.status_code in (400, 403, 429) or response.status_code >= 500:
             return FetchResult(error="blocked", note=f"scraping API answered {response.status_code}")
         return FetchResult(html=response.text, http_status=response.status_code, final_url=url)
 

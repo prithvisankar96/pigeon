@@ -27,6 +27,7 @@ class PlatformCfg:
     interval_minutes: int
     provider: str
     concurrency: int = 3
+    proxy: bool = False  # send this platform's browser traffic through PROXY_URL
 
     @property
     def is_quick_commerce(self) -> bool:

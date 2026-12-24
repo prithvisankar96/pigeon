@@ -39,7 +39,8 @@ Selectors and JSON paths live in `app/adapters/<platform>.py`, one file per plat
   "Click the button below to continue shopping" robot check, which is logged as `blocked`. We don't click through it.
 - The pincode popover opens (`#nav-global-location-popover-link`, `#GLUXZipUpdateInput`), but the robot check started before
   the pincode step could be tested to the end. **Verify it on the first run through a proxy.**
-- For scheduled checks use the `scraper_api` provider, as the PRD suggests, or a residential proxy.
+- For scheduled checks use the `scraper_api` provider, as the PRD suggests. Steps in `docs/trials.md`.
+- A page that names another delivery pincode is logged as `parse_error`, never as a price.
 - The robot-check page points automated users to Amazon's Product Advertising API. Worth raising in the legal review.
 
 ## Blinkit
@@ -48,8 +49,8 @@ Selectors and JSON paths live in `app/adapters/<platform>.py`, one file per plat
 - The adapter is therefore **a guess**: it assumes a `/v1/layout/product/<id>` response with a cart item holding
   `product_id`, `price`, `mrp` and `inventory`. The test payload is hand-written.
 - It can't report a wrong price while unverified: with no matching product ID it returns `not_serviceable`, `parse_error` or `blocked`.
-- To finish it: set `PROXY_URL` to an Indian residential proxy, add a `blinkit_url` in `config/skus.csv`, run
-  `make check PLATFORMS=blinkit`, save the real JSON into `tests/fixtures/` and correct the names in `app/adapters/blinkit.py`.
+- To finish it: run `make trial PLATFORM=blinkit` as described in `docs/trials.md`, save the real JSON from its zip file into
+  `tests/fixtures/`, and correct the names in `app/adapters/blinkit.py`.
 
 ## Data use
 

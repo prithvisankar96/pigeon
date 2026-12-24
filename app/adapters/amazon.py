@@ -21,6 +21,7 @@ AVAILABILITY = "#availability"
 ADD_TO_CART = "#add-to-cart-button"
 SELLER = ("#sellerProfileTriggerId", "#merchantInfoFeature_feature_div .offer-display-feature-text-message")
 COUPON = ("[id^=couponText]", ".couponLabelText", "#couponBadgeRegularVpc")
+DELIVERY = ("#contextualIngressPtLabel_deliveryShortLine", "#glow-ingress-line2", "#glow-ingress-line1")
 ROBOT = ("/errors/validateCaptcha", "Type the characters you see in this image", "api-services-support@amazon.com",
          "Click the button below to continue shopping")
 OUT_OF_STOCK = re.compile(r"currently unavailable|temporarily out of stock|out of stock", re.I)
@@ -60,11 +61,24 @@ def parse(page: FetchResult) -> CheckResult:
     return result
 
 
+def delivery_pincode(html: str) -> str | None:
+    """The pincode Amazon says it is delivering to, when the page shows one."""
+    tree = LexborHTMLParser(html)
+    for selector in DELIVERY:
+        if match := re.search(r"\b[1-9]\d{5}\b", _first(tree, selector) or ""):
+            return match[0]
+    return None
+
+
 class AmazonAdapter(WebAdapter):
     platform = "amazon"
 
     def parse(self, page: FetchResult, listing) -> CheckResult:
         return parse(page)
+
+    def wrong_place(self, page: FetchResult, location) -> str | None:
+        shown = delivery_pincode(page.html or "")
+        return f"page is for pincode {shown}, not {location.pincode}" if shown and shown != location.pincode else None
 
     async def set_location(self, page, location) -> None:
         await page.goto(HOME, wait_until="domcontentloaded")
