@@ -68,13 +68,19 @@ class AmazonAdapter(WebAdapter):
 
     async def set_location(self, page, location) -> None:
         await page.goto(HOME, wait_until="domcontentloaded")
-        if await page.get_by_text("Continue shopping").count():
+        link = page.locator("#nav-global-location-popover-link")
+        robot = page.get_by_text("Click the button below to continue shopping")
+        try:  # the first answer can be a short redirect page, so wait for whichever page it leads to
+            await link.or_(robot).first.wait_for(state="attached", timeout=15000)
+        except PlaywrightTimeout as exc:
+            raise LocationFailed("Amazon's home page did not load") from exc
+        if await robot.count():
             raise LocationFailed("Amazon shows a robot check")
         box = page.locator("#GLUXZipUpdateInput")
         try:
             # The header link does nothing until Amazon's scripts have loaded, so click until it opens.
             for _ in range(4):
-                await page.locator("#nav-global-location-popover-link").click(timeout=8000)
+                await link.click(timeout=8000)
                 try:
                     await box.wait_for(state="visible", timeout=4000)
                     break
@@ -84,7 +90,7 @@ class AmazonAdapter(WebAdapter):
             async with page.expect_response(lambda r: "address-change" in r.url, timeout=10000):
                 await page.locator("#GLUXZipUpdate input").first.click(timeout=5000)
             await page.reload(wait_until="domcontentloaded")
-            shown = await page.locator("#nav-global-location-popover-link").inner_text(timeout=8000)
+            shown = await link.inner_text(timeout=8000)
         except PlaywrightError as exc:
             raise LocationFailed(f"could not set Amazon pincode {location.pincode}: {type(exc).__name__}") from exc
         if location.pincode not in shown:

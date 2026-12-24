@@ -42,7 +42,7 @@
 <p>Each listing is checked on a fixed schedule:
 {% for p in platforms.values() %}{{ p.name }} every {{ p.interval_minutes }} minutes{% if p.kind == "quick_commerce" %} per pincode{% endif %}{{ ", " if not loop.last else ". " }}{% endfor %}
 Every check is logged, failures included. The price is the one shown on the product page, before bank or card offers and coupons.</p>
-<p>A drop counts when the price falls by at least {{ settings.detection.drop_min_pct }}% and ₹{{ settings.detection.drop_min_rupees }}, and a second check minutes later shows the same price. The drop window runs from the last check at the old price to the first check at the new one, so the real change happened inside it. The platform first seen at its new price is the first mover. Confidence is clear when its window ends before any other platform's begins.</p>
+<p>A drop counts when the price falls by at least {{ settings.detection.drop_min_pct }}% and ₹{{ settings.detection.drop_min_rupees }}, and a second check minutes later shows the same price. The drop window runs from the last check at the old price to the first check at the new one, so the real change happened inside it. The platform first seen at its new price is the first mover. Confidence is clear when its window ends before any other platform's begins, and it was seen at least {{ settings.episodes.clear_min_lead_minutes }} minutes earlier.</p>
 
 <h2>Observation log</h2>
 <p class="muted">{{ log|length }} checks from {{ start|ist }} to {{ end|ist }}.</p>
